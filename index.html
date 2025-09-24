@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Bro's Web Assistant</title>
+</head>
+<body style="font-family:sans-serif; text-align:center; margin-top:50px;">
+  <h1>🧑‍💻 Bro's Assistant</h1>
+  <button id="startBtn">🎙️ Start Listening</button>
+  <p id="status">Click the button to speak</p>
+
+  <script>
+    const statusEl = document.getElementById("status");
+    const btn = document.getElementById("startBtn");
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const recognition = new SpeechRecognition();
+    recognition.continuous = false;
+    recognition.lang = "en-US";
+
+    const synth = window.speechSynthesis;
+
+    btn.addEventListener("click", () => {
+      recognition.start();
+      statusEl.textContent = "Listening...";
+    });
+
+    recognition.onresult = (event) => {
+      const transcript = event.results[0][0].transcript.toLowerCase();
+      statusEl.textContent = `You said: "${transcript}"`;
+
+      let reply = "I didn't understand that.";
+
+      if (transcript.includes("hello") || transcript.includes("hey bros")) {
+        reply = "Hello Ishu, how can I help you today?";
+      } else if (transcript.includes("time")) {
+        reply = "The time is " + new Date().toLocaleTimeString();
+      } else if (transcript.includes("date")) {
+        reply = "Today's date is " + new Date().toLocaleDateString();
+      } else if (transcript.includes("bye")) {
+        reply = "Goodbye! Talk to you soon.";
+      }
+
+      const utterance = new SpeechSynthesisUtterance(reply);
+      synth.speak(utterance);
+    };
+
+    recognition.onerror = (event) => {
+      statusEl.textContent = "Error: " + event.error;
+    };
+  </script>
+</body>
+</html>
